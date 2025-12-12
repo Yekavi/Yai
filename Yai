@@ -1,0 +1,42 @@
+package com.yai.app
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.android.synthetic.main.activity_main.*
+
+class MainActivity : AppCompatActivity() {
+
+    private val viewModel: ChatViewModel by viewModels()
+    private lateinit var adapter: MessageAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        // RecyclerView setup
+        adapter = MessageAdapter()
+        recyclerView.adapter = adapter
+        recyclerView.layoutManager = LinearLayoutManager(this)
+
+        // Send text message
+        sendButton.setOnClickListener {
+            val text = inputBox.text.toString()
+            if (text.isNotEmpty()) {
+                viewModel.sendMessage(text) { response ->
+                    adapter.addMessages(viewModel.messages)
+                    recyclerView.scrollToPosition(adapter.itemCount - 1)
+                }
+                inputBox.text.clear()
+            }
+        }
+
+        // Voice input button
+        micButton.setOnClickListener {
+            viewModel.startVoiceInput(this) { voiceText ->
+                inputBox.setText(voiceText)
+            }
+        }
+    }
+}
